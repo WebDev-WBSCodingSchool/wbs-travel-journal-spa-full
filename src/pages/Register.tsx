@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { toast } from 'react-toastify';
+import { authServiceURL } from '@/utils';
 
 type RegisterFormState = {
   firstName: string;
@@ -31,8 +32,27 @@ const Register = () => {
       if (password !== confirmPassword) throw new Error('Passwords do not match');
       setLoading(true);
       console.log(firstName, lastName, email, password, confirmPassword);
-      // TODO: Implement registration logic
-      toast.success('Registration attempted (not implemented)');
+      //
+      const res = await fetch(`${authServiceURL}/register`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          firstName,
+          lastName,
+          email,
+          password,
+          confirmPassword,
+        }),
+        credentials: 'include',
+      });
+
+      // const data = await res.json();
+      if (!res.ok) throw Error('Registration failed');
+
+      //
+      toast.success('Welcome on board ' + firstName);
     } catch (error: unknown) {
       const message = (error as { message: string }).message;
       toast.error(message);
@@ -126,7 +146,7 @@ const Register = () => {
           Log in!
         </Link>
       </small>
-      <button className='btn btn-primary self-center' disabled={loading}>
+      <button type='submit' className='btn btn-primary self-center' disabled={loading}>
         Create Account
       </button>
     </form>

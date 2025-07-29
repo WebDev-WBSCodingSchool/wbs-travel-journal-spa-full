@@ -1,6 +1,8 @@
 import { useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { toast } from 'react-toastify';
+import useAuth from '@/contexts/useAuth';
+import { authServiceURL } from '@/utils';
 
 type LoginFormState = {
   email: string;
@@ -13,6 +15,9 @@ const Login = () => {
     password: '',
   });
   const [loading, setLoading] = useState(false);
+  const { setUser } = useAuth();
+
+  const navigate = useNavigate();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) =>
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -24,7 +29,30 @@ const Login = () => {
       setLoading(true);
       console.log(email, password);
       // TODO: Add login logic
-      toast.success('Login attempted (not implemented)');
+      //
+      //
+      const res = await fetch(`${authServiceURL}/login`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email, password }),
+        credentials: 'include',
+      });
+
+      // const data = await res.json();
+      if (!res.ok) throw Error('Login failed');
+
+      const userRes = await fetch(`${authServiceURL}/me`);
+      const {
+        user: { firstName, lastName, roles },
+      } = await userRes.json();
+
+      setUser({ email, firstName, lastName, roles });
+      navigate('/');
+      //
+      //
+      toast.success('Welcome back ' + firstName);
     } catch (error: unknown) {
       const message = (error as { message: string }).message;
       toast.error(message);
@@ -65,7 +93,7 @@ const Login = () => {
           Register!
         </Link>
       </small>
-      <button className='btn btn-primary self-center' disabled={loading}>
+      <button type='submit' className='btn btn-primary self-center' disabled={loading}>
         Login
       </button>
     </form>
