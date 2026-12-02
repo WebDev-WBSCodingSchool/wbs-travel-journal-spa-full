@@ -1,7 +1,6 @@
 import type { DbPost, PostInput } from '@/types';
-import { VITE_APP_TRAVEL_JOURNAL_API_URL } from '@/config';
 
-const baseURL = `${VITE_APP_TRAVEL_JOURNAL_API_URL}/api/posts`;
+const baseURL = '/api/posts';
 
 export const getPosts = async (): Promise<DbPost[]> => {
   const res = await fetch(baseURL);

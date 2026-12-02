@@ -10,5 +10,11 @@ export default defineConfig({
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url))
     }
+  },
+  server: {
+    // Forward every request that starts with /api to the Express API
+    proxy: {
+      '/api': 'http://localhost:8000'
+    }
   }
 });

@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { toast } from 'react-toastify';
+import { authClient } from '@/data';
 
 type LoginFormState = {
   email: string;
@@ -8,6 +9,7 @@ type LoginFormState = {
 };
 
 const Login = () => {
+  const navigate = useNavigate();
   const [{ email, password }, setForm] = useState<LoginFormState>({
     email: '',
     password: ''
@@ -22,9 +24,10 @@ const Login = () => {
     try {
       if (!email || !password) throw new Error('All fields are required');
       setLoading(true);
-      console.log(email, password);
-      // TODO: Add login logic
-      toast.success('Login attempted (not implemented)');
+      const { error } = await authClient.signIn.email({ email, password });
+      if (error) throw new Error(error.message);
+      toast.success('Welcome back!');
+      navigate('/');
     } catch (error: unknown) {
       const message = (error as { message: string }).message;
       toast.error(message);

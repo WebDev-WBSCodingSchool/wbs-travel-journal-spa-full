@@ -9,14 +9,12 @@ type EditModalProps = {
   content: string;
   image: string;
   title: string;
-  author: string;
   setPost: SetPost;
 };
 
-const EditModal = ({ editModalRef, _id, content, image, title, author, setPost }: EditModalProps) => {
-  const [{ newTitle, newAuthor, newImage, newContent }, setForm] = useState({
+const EditModal = ({ editModalRef, _id, content, image, title, setPost }: EditModalProps) => {
+  const [{ newTitle, newImage, newContent }, setForm] = useState({
     newTitle: title,
-    newAuthor: author,
     newImage: image,
     newContent: content
   });
@@ -30,11 +28,10 @@ const EditModal = ({ editModalRef, _id, content, image, title, author, setPost }
     try {
       e.preventDefault();
 
-      if (!newTitle || !newAuthor || !newImage || !newContent) throw new Error('All fields are required');
+      if (!newTitle || !newImage || !newContent) throw new Error('All fields are required');
       setLoading(true);
       const updatedPost = await updatePost(_id, {
         title: newTitle,
-        author: newAuthor,
         image: newImage,
         content: newContent
       });
@@ -57,28 +54,16 @@ const EditModal = ({ editModalRef, _id, content, image, title, author, setPost }
         </form>
         <h3 className='font-bold text-lg'>Edit your post</h3>
         <form onSubmit={handleSubmit} className='md:w-1/2 mx-auto flex flex-col gap-3'>
-          <div className='flex gap-2 justify-between'>
-            <label className='form-control grow'>
-              <div className='label-text'>Title</div>
-              <input
-                name='newTitle'
-                value={newTitle}
-                onChange={handleChange}
-                placeholder='A title for your post...'
-                className='input input-bordered w-full'
-              />
-            </label>
-            <label className='form-control grow'>
-              <div className='label-text'>Author</div>
-              <input
-                name='newAuthor'
-                value={newAuthor}
-                onChange={handleChange}
-                placeholder='Your name...'
-                className='input input-bordered w-full'
-              />
-            </label>
-          </div>
+          <label className='form-control w-full'>
+            <div className='label-text'>Title</div>
+            <input
+              name='newTitle'
+              value={newTitle}
+              onChange={handleChange}
+              placeholder='A title for your post...'
+              className='input input-bordered w-full'
+            />
+          </label>
           <label className='form-control w-full'>
             <div className='label-text'>Image URL</div>
             <input

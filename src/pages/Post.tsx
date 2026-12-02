@@ -2,13 +2,14 @@ import { useEffect, useState, useRef } from 'react';
 import { useParams } from 'react-router';
 import { toast } from 'react-toastify';
 import type { DbPost } from '@/types';
-import { getSinglePost } from '@/data';
+import { authClient, getSinglePost } from '@/data';
 import { PostSkeleton, EditModal, DeleteModal } from '@/components';
 
 const Post = () => {
   const { id } = useParams<{ id: string }>();
   const [loading, setLoading] = useState(true);
   const [post, setPost] = useState<DbPost | null>(null);
+  const { data: session } = authClient.useSession();
 
   // useRef allows us to use reference DOM elements while keeping React in the loop
   // https://react.dev/reference/react/useRef#manipulating-the-dom-with-a-ref
@@ -38,29 +39,34 @@ const Post = () => {
 
   if (!post) return <div className='text-center text-xl mt-10'>Post not found.</div>;
 
+  // The API decides who may change a post; this only hides buttons that would fail
+  const canEdit = !!session && (session.user.id === post.author._id || session.user.role === 'admin');
+
   return (
     <>
       <h1 className='text-center text-4xl'>{post.title}</h1>
+      <p className='text-center my-2'>by {post.author.name}</p>
       <img src={post.image} alt={post.title} className='rounded-lg max-h-96 mx-auto' />
-      <div className='flex justify-center gap-6 my-4'>
-        <button onClick={showEditModal} className='btn btn-success'>
-          Edit
-        </button>
-        <EditModal
-          editModalRef={editModalRef}
-          _id={post._id}
-          image={post.image}
-          title={post.title}
-          content={post.content}
-          author={post.author}
-          setPost={setPost}
-        />
+      {canEdit && (
+        <div className='flex justify-center gap-6 my-4'>
+          <button onClick={showEditModal} className='btn btn-success'>
+            Edit
+          </button>
+          <EditModal
+            editModalRef={editModalRef}
+            _id={post._id}
+            image={post.image}
+            title={post.title}
+            content={post.content}
+            setPost={setPost}
+          />
 
-        <button onClick={showDeleteModal} className='btn btn-error'>
-          Delete
-        </button>
-        <DeleteModal deleteModalRef={deleteModalRef} _id={post._id} />
-      </div>
+          <button onClick={showDeleteModal} className='btn btn-error'>
+            Delete
+          </button>
+          <DeleteModal deleteModalRef={deleteModalRef} _id={post._id} />
+        </div>
+      )}
       <p>{post.content}</p>
     </>
   );

@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { toast } from 'react-toastify';
+import { authClient } from '@/data';
 
 type RegisterFormState = {
   name: string;
@@ -10,6 +11,7 @@ type RegisterFormState = {
 };
 
 const Register = () => {
+  const navigate = useNavigate();
   const [{ name, email, password, confirmPassword }, setForm] = useState<RegisterFormState>({
     name: '',
     email: '',
@@ -27,9 +29,11 @@ const Register = () => {
       if (!name || !email || !password || !confirmPassword) throw new Error('All fields are required');
       if (password !== confirmPassword) throw new Error('Passwords do not match');
       setLoading(true);
-      console.log(name, email, password, confirmPassword);
-      // TODO: Implement registration logic
-      toast.success('Registration attempted (not implemented)');
+      // Better Auth signs the new user in straight away
+      const { error } = await authClient.signUp.email({ name, email, password });
+      if (error) throw new Error(error.message);
+      toast.success('Welcome to the Travel Journal!');
+      navigate('/');
     } catch (error: unknown) {
       const message = (error as { message: string }).message;
       toast.error(message);

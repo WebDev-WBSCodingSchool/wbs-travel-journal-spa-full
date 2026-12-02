@@ -1,6 +1,21 @@
-import { Link, NavLink } from 'react-router';
+import { Link, NavLink, useNavigate } from 'react-router';
+import { toast } from 'react-toastify';
+import { authClient } from '@/data';
 
 const Navbar = () => {
+  const navigate = useNavigate();
+  const { data: session, isPending } = authClient.useSession();
+
+  const handleSignOut = async () => {
+    const { error } = await authClient.signOut();
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    toast.success('You are signed out');
+    navigate('/');
+  };
+
   return (
     <div className='navbar bg-base-100'>
       <div className='flex-1'>
@@ -15,19 +30,31 @@ const Navbar = () => {
         </Link>
       </div>
       <div className='flex-none'>
-        <ul className='menu menu-horizontal px-1'>
+        <ul className='menu menu-horizontal items-center px-1'>
+          {session && <li className='px-3'>Welcome back, {session.user.name}</li>}
           <li>
             <NavLink to='/'>Home</NavLink>
           </li>
-          <li>
-            <NavLink to='/create'>Create post</NavLink>
-          </li>
-          <li>
-            <NavLink to='/register'>Register</NavLink>
-          </li>
-          <li>
-            <NavLink to='/login'>Login</NavLink>
-          </li>
+          {session && (
+            <>
+              <li>
+                <NavLink to='/create'>Create post</NavLink>
+              </li>
+              <li>
+                <button onClick={handleSignOut}>Sign out</button>
+              </li>
+            </>
+          )}
+          {!isPending && !session && (
+            <>
+              <li>
+                <NavLink to='/register'>Register</NavLink>
+              </li>
+              <li>
+                <NavLink to='/login'>Login</NavLink>
+              </li>
+            </>
+          )}
         </ul>
       </div>
     </div>
