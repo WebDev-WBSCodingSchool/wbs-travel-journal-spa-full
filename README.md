@@ -1,49 +1,54 @@
-# WBS Travel Journal SPA
+# WBS Travel Journal SPA (solution)
 
-Starter code for authentication/authorization module at WBS Coding School
+Solution for the Travel Journal SPA authentication and authorization exercise at WBS Coding School. The React app signs users up, in and out with [Better Auth's React client](https://www.better-auth.com/docs/concepts/client), protects the page for creating posts and shows the edit and delete buttons only to a post's author or an admin.
+
+The browser keeps the session in an `HttpOnly` cookie set by the API. The app never reads a token and stores nothing in `localStorage`.
 
 ## Setup
 
-- Fork repo
-- Clone into your computer
-- `cd` into working directory
+Run the [Travel Journal API solution](https://github.com/WebDev-WBSCodingSchool/wbs-travel-journal-api-full) (`main`) first, on port `8000`, and follow its README.
+
+- Clone the repo and `cd` into it
+- Use the latest LTS of Node.js
 - `npm i` to install dependencies
-- create a `.env.development.local`:
-  - `VITE_APP_TRAVEL_JOURNAL_API_URL` set to `http://localhost:8000` assuming your backend API is running on port 8000
-- The server defaults to port `5173`, although you can override this in the script sections in `package.json`
+- `npm run dev` and open `http://localhost:5173`
+
+No environment variables are needed. The Vite development server forwards every request that starts with `/api` to `http://localhost:8000` (see `server.proxy` in `vite.config.ts`), so the browser only talks to `http://localhost:5173`. The API trusts that origin through its `SPA_ORIGIN` variable, which defaults to `http://localhost:5173`.
 
 ## Commands
 
-- `npm run dev`: Starts development server, pulling environment variables from `.env.development.local` file
-- `npm run build`: Build app with enviroment set to `.env.production.local`
-- `npm run preview`: Production server from build
+- `npm run dev`: starts the development server with the `/api` proxy
+- `npm run lint`: checks the code with [oxlint](https://oxc.rs/docs/guide/usage/linter)
+- `npm run build`: type-checks the code with `tsc -b` and builds the app into `dist`
+- `npm run preview`: serves the build from `dist`, with the same proxy
 
-## Usage
+In production there is no Vite server. The static host forwards `/api/*` to the API with a rewrite rule instead, as the deployment guide shows.
 
-- The application has its entry point at `src/main.tsx`
-- `App.tsx` returns a `BrowserRouter`:
-  - All the navigation is nested under a `RootLayout`. This is important because we'll implement some React Contexts
-- The code is organised as follows:
-  - There's a path resolution alias `@/` => `.src/` to avoid relative paths in imports. This is setup in `vite.config.js` to inform Vite, and `jsconfig.json` to inform the TS compiler in the editor.
-    - e.g:
-    ```javascript
-    // src/pages/Diary.tsx
-    import { getPosts } from '@/data';
-    // instead of
-    import { getPosts } from '../data';
-    ```
-  - For organisation sake, components are grouped in directories, and imported and re-exported from an `index.ts` file:
-    ```javascript
-    // src/pages/Diary.tsx
-    // This allows us to do this
-    import { PostCard, PostsSkeleton } from '@/components';
-    // instead of this
-    import PostCard from '@/components/PostCard';
-    import PostsSkeleton from '@/components/PostsSkeleton';
-    // Ain't nobody got time for that
-    ```
-  - `pages`: React components that are directly mapped to a route.
-  - `components`: React components used in pages
-  - `layouts`: React components that are used as layouts in routes and render `Outlet`
-  - `data`: Functions that request data to external APIs
-  - `TailwindCSS` and `DaisyUI` are configured for styles <3
+## Structure
+
+```bash
+src
+├── App.tsx                 # Routes: GuestLayout around login and register, ProtectedLayout around create
+├── components
+│   ├── Posts               # PostCard, EditModal (no author field), DeleteModal
+│   ├── UI                  # Navbar (useSession, greeting, sign-out), skeletons
+│   └── index.ts
+├── data
+│   ├── auth.ts             # authClient with the admin plugin
+│   ├── index.ts
+│   └── posts.ts            # Calls to /api/posts
+├── index.css
+├── layouts
+│   ├── GuestLayout.tsx     # Sends signed-in users to /
+│   ├── ProtectedLayout.tsx # Sends signed-out users to /login
+│   ├── RootLayout.tsx
+│   └── index.ts
+├── main.tsx
+├── pages                   # CreatePost, Home, Login, NotFound, Post, Register
+└── types
+    └── index.ts            # Author, PostInput, DbPost with the populated author
+```
+
+Hiding pages and buttons only improves the experience. The API's `requireAuth` and `authorize` middleware are what protect the data.
+
+The JWT version of this solution, which used a separate auth server, is tagged `jwt-auth-final`.

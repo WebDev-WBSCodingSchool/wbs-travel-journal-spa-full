@@ -1,58 +1,39 @@
 import { useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { toast } from 'react-toastify';
-import { authServiceURL } from '@/utils';
+import { authClient } from '@/data';
 
 type RegisterFormState = {
-  firstName: string;
-  lastName: string;
+  name: string;
   email: string;
   password: string;
   confirmPassword: string;
 };
 
 const Register = () => {
-  const [{ firstName, lastName, email, password, confirmPassword }, setForm] = useState<RegisterFormState>({
-    firstName: '',
-    lastName: '',
+  const navigate = useNavigate();
+  const [{ name, email, password, confirmPassword }, setForm] = useState<RegisterFormState>({
+    name: '',
     email: '',
     password: '',
-    confirmPassword: '',
+    confirmPassword: ''
   });
   const [loading, setLoading] = useState(false);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) =>
-    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    setForm(prev => ({ ...prev, [e.target.name]: e.target.value }));
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     try {
       e.preventDefault();
-      if (!firstName || !lastName || !email || !password || !confirmPassword)
-        throw new Error('All fields are required');
+      if (!name || !email || !password || !confirmPassword) throw new Error('All fields are required');
       if (password !== confirmPassword) throw new Error('Passwords do not match');
       setLoading(true);
-      console.log(firstName, lastName, email, password, confirmPassword);
-      //
-      const res = await fetch(`${authServiceURL}/register`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          firstName,
-          lastName,
-          email,
-          password,
-          confirmPassword,
-        }),
-        credentials: 'include',
-      });
-
-      // const data = await res.json();
-      if (!res.ok) throw Error('Registration failed');
-
-      //
-      toast.success('Welcome on board ' + firstName);
+      // Better Auth signs the new user in straight away
+      const { error } = await authClient.signUp.email({ name, email, password });
+      if (error) throw new Error(error.message);
+      toast.success('Welcome to the Travel Journal!');
+      navigate('/');
     } catch (error: unknown) {
       const message = (error as { message: string }).message;
       toast.error(message);
@@ -63,31 +44,13 @@ const Register = () => {
 
   return (
     <form className='my-5 md:w-1/2 mx-auto flex flex-col gap-3' onSubmit={handleSubmit}>
-      <div className='flex justify-between gap-2'>
-        <label className='grow input input-bordered flex items-center gap-2'>
-          <svg
-            xmlns='http://www.w3.org/2000/svg'
-            viewBox='0 0 16 16'
-            fill='currentColor'
-            className='h-4 w-4 opacity-70'
-          >
-            <path d='M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM12.735 14c.618 0 1.093-.561.872-1.139a6.002 6.002 0 0 0-11.215 0c-.22.578.254 1.139.872 1.139h9.47Z' />
-          </svg>
-          <input name='firstName' value={firstName} onChange={handleChange} className='grow' placeholder='First name' />
-        </label>
-        <label className='grow input input-bordered flex items-center gap-2'>
-          <svg
-            xmlns='http://www.w3.org/2000/svg'
-            viewBox='0 0 16 16'
-            fill='currentColor'
-            className='h-4 w-4 opacity-70'
-          >
-            <path d='M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM12.735 14c.618 0 1.093-.561.872-1.139a6.002 6.002 0 0 0-11.215 0c-.22.578.254 1.139.872 1.139h9.47Z' />
-          </svg>
-          <input name='lastName' value={lastName} onChange={handleChange} className='grow' placeholder='Last name' />
-        </label>
-      </div>
-      <label className='input input-bordered flex items-center gap-2'>
+      <label className='input input-bordered flex w-full items-center gap-2'>
+        <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='currentColor' className='h-4 w-4 opacity-70'>
+          <path d='M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM12.735 14c.618 0 1.093-.561.872-1.139a6.002 6.002 0 0 0-11.215 0c-.22.578.254 1.139.872 1.139h9.47Z' />
+        </svg>
+        <input name='name' value={name} onChange={handleChange} className='grow' placeholder='Name' />
+      </label>
+      <label className='input input-bordered flex w-full items-center gap-2'>
         <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='currentColor' className='h-4 w-4 opacity-70'>
           <path d='M2.5 3A1.5 1.5 0 0 0 1 4.5v.793c.026.009.051.02.076.032L7.674 8.51c.206.1.446.1.652 0l6.598-3.185A.755.755 0 0 1 15 5.293V4.5A1.5 1.5 0 0 0 13.5 3h-11Z' />
           <path d='M15 6.954 8.978 9.86a2.25 2.25 0 0 1-1.956 0L1 6.954V11.5A1.5 1.5 0 0 0 2.5 13h11a1.5 1.5 0 0 0 1.5-1.5V6.954Z' />
@@ -146,7 +109,7 @@ const Register = () => {
           Log in!
         </Link>
       </small>
-      <button type='submit' className='btn btn-primary self-center' disabled={loading}>
+      <button className='btn btn-primary self-center' disabled={loading}>
         Create Account
       </button>
     </form>

@@ -1,28 +1,19 @@
-import useAuth from '@/contexts/useAuth';
-import { authServiceURL } from '@/utils';
-import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router';
 import { toast } from 'react-toastify';
+import { authClient } from '@/data';
 
 const Navbar = () => {
-  const [loading, setLoading] = useState(false);
-  const { user, setUser } = useAuth();
   const navigate = useNavigate();
+  const { data: session, isPending } = authClient.useSession();
 
-  const handleLogout = async () => {
-    try {
-      setLoading(true);
-      const res = await fetch(`${authServiceURL}/logout`, { method: 'DELETE' });
-      if (!res.ok) throw new Error('Logout failed');
-      setUser(null);
-      navigate('/');
-      toast.success('Bye');
-    } catch (error: unknown) {
-      const message = (error as { message: string }).message;
-      toast.error(message);
-    } finally {
-      setLoading(false);
+  const handleSignOut = async () => {
+    const { error } = await authClient.signOut();
+    if (error) {
+      toast.error(error.message);
+      return;
     }
+    toast.success('You are signed out');
+    navigate('/');
   };
 
   return (
@@ -39,22 +30,22 @@ const Navbar = () => {
         </Link>
       </div>
       <div className='flex-none'>
-        <ul className='menu menu-horizontal px-1'>
+        <ul className='menu menu-horizontal items-center px-1'>
+          {session && <li className='px-3'>Welcome back, {session.user.name}</li>}
           <li>
             <NavLink to='/'>Home</NavLink>
           </li>
-          {user ? (
+          {session && (
             <>
               <li>
                 <NavLink to='/create'>Create post</NavLink>
               </li>
               <li>
-                <button type='button' disabled={loading} onClick={handleLogout}>
-                  Logout
-                </button>
+                <button onClick={handleSignOut}>Sign out</button>
               </li>
             </>
-          ) : (
+          )}
+          {!isPending && !session && (
             <>
               <li>
                 <NavLink to='/register'>Register</NavLink>

@@ -1,18 +1,20 @@
-import { Outlet, useNavigate } from 'react-router';
-import useAuth from '@/contexts/useAuth';
-import { useEffect } from 'react';
+import { Navigate, Outlet } from 'react-router';
+import { authClient } from '@/data';
 
 const ProtectedLayout = () => {
-  const { user, authLoading } = useAuth();
-  const navigate = useNavigate();
+  const { data: session, isPending } = authClient.useSession();
 
-  useEffect(() => {
-    if (authLoading) return;
-    if (!user) navigate('/login');
-  }, [user, navigate, authLoading]);
+  // Wait for the session check, otherwise signed-in users would be sent to /login on every reload
+  if (isPending) {
+    return (
+      <div className='flex justify-center my-10'>
+        <span className='loading loading-spinner loading-lg'></span>
+      </div>
+    );
+  }
 
-  if (authLoading) return <p>Loading...</p>;
-  if (!user) return null;
+  if (!session) return <Navigate to='/login' replace />;
+
   return <Outlet />;
 };
 
