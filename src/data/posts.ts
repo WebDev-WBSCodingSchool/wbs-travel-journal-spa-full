@@ -1,49 +1,66 @@
-const API_URL: string | undefined = import.meta.env.VITE_APP_TRAVEL_JOURNAL_API_URL as string | undefined;
-if (!API_URL) throw new Error('API URL is required, are you missing a .env file?');
-const baseURL: string = `${API_URL}/posts`;
+import type { DbPost, PostInput } from '@/types';
+import { VITE_APP_TRAVEL_JOURNAL_API_URL } from '@/config';
 
-export const getPosts = async (): Promise<Post[]> => {
+const baseURL = `${VITE_APP_TRAVEL_JOURNAL_API_URL}/api/posts`;
+
+export const getPosts = async (): Promise<DbPost[]> => {
   const res = await fetch(baseURL);
   if (!res.ok) {
     const errorData = await res.json();
-    if (!errorData.error) {
-      throw new Error('An error occurred while fetching the posts');
-    }
-    throw new Error(errorData.error);
+    throw new Error(errorData?.error ?? 'An error occurred while fetching the posts');
   }
-  const data: Post[] = await res.json();
+  const data: DbPost[] = await res.json();
   return data;
 };
 
-export const getSinglePost = async (id: string): Promise<Post> => {
+export const getSinglePost = async (id: string): Promise<DbPost> => {
   const res = await fetch(`${baseURL}/${id}`);
   if (!res.ok) {
     const errorData = await res.json();
-    if (!errorData.error) {
-      throw new Error('An error occurred while fetching the post');
-    }
-    throw new Error(errorData.error);
+    throw new Error(errorData?.error ?? 'An error occurred while fetching the post');
   }
-  const data: Post = await res.json();
+  const data: DbPost = await res.json();
   return data;
 };
 
-export const createPost = async (formData: Omit<Post, '_id'>): Promise<Post> => {
+export const createPost = async (formData: PostInput): Promise<DbPost> => {
   const res = await fetch(baseURL, {
     method: 'POST',
     headers: {
-      'Content-Type': 'application/json',
+      'Content-Type': 'application/json'
     },
-    body: JSON.stringify(formData),
-    credentials: 'include',
+    body: JSON.stringify(formData)
   });
   if (!res.ok) {
     const errorData = await res.json();
-    if (!errorData.error) {
-      throw new Error('An error occurred while creating the post');
-    }
-    throw new Error(errorData.error);
+    throw new Error(errorData?.error ?? 'An error occurred creating the post');
   }
-  const data: Post = await res.json();
+  const data: DbPost = await res.json();
+  return data;
+};
+export const updatePost = async (id: string, formData: PostInput): Promise<DbPost> => {
+  const res = await fetch(`${baseURL}/${id}`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(formData)
+  });
+  if (!res.ok) {
+    const errorData = await res.json();
+    throw new Error(errorData?.error ?? 'An error occurred updating the post');
+  }
+  const data: DbPost = await res.json();
+  return data;
+};
+export const deletePost = async (id: string): Promise<{ message: string }> => {
+  const res = await fetch(`${baseURL}/${id}`, {
+    method: 'DELETE'
+  });
+  if (!res.ok) {
+    const errorData = await res.json();
+    throw new Error(errorData?.error ?? 'An error occurred deleting the post');
+  }
+  const data: { message: string } = await res.json();
   return data;
 };

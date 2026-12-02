@@ -1,35 +1,34 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { toast } from 'react-toastify';
+import type { PostInput, DbPost } from '@/types';
 import { createPost } from '@/data';
-
-type FormData = Omit<Post, '_id'>;
 
 const CreatePost = () => {
   const navigate = useNavigate();
-  const [{ title, author, image, content }, setForm] = useState<FormData>({
+  const [{ title, author, image, content }, setForm] = useState<PostInput>({
     title: '',
     author: '',
     image: '',
-    content: '',
+    content: ''
   });
   const [loading, setLoading] = useState(false);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    setForm(prev => ({ ...prev, [e.target.name]: e.target.value }));
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     try {
       e.preventDefault();
       if (!title || !author || !image || !content) {
         throw new Error('All fields are required');
       }
       setLoading(true);
-      const newPost: Post = await createPost({
+      const newPost: DbPost = await createPost({
         title,
         author,
         image,
-        content,
+        content
       });
       setForm({ title: '', author: '', image: '', content: '' });
       navigate(`/post/${newPost._id}`);
