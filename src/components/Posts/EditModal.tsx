@@ -35,7 +35,8 @@ const EditModal = ({ editModalRef, _id, content, image, title, setPost }: EditMo
         image: newImage,
         content: newContent
       });
-      setPost(updatedPost);
+      // The PUT response holds the author's id only, so keep the populated author
+      setPost(prev => prev && { ...updatedPost, author: prev.author });
     } catch (error) {
       const message = (error as { message: string }).message;
       toast.error(message);
