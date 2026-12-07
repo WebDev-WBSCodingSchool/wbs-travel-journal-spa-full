@@ -17,7 +17,7 @@ const Navbar = () => {
   };
 
   return (
-    <div className='navbar bg-base-100'>
+    <div className='navbar bg-base-100 flex-wrap'>
       <div className='flex-1'>
         <Link to='/' className='btn btn-ghost text-xl'>
           Travel journal
@@ -29,8 +29,8 @@ const Navbar = () => {
           </span>
         </Link>
       </div>
-      <div className='flex-none'>
-        <ul className='menu menu-horizontal items-center px-1'>
+      <div className='flex-none max-w-full'>
+        <ul className='menu menu-horizontal flex-wrap items-center px-1'>
           {session && <li className='px-3'>Welcome back, {session.user.name}</li>}
           <li>
             <NavLink to='/'>Home</NavLink>
